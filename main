@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelForge - Gamer Social</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        .neon-text {
+            text-shadow: 0 0 10px #22d3ee, 0 0 20px #22d3ee;
+        }
+        .post-card {
+            transition: all 0.3s ease;
+        }
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 25px rgba(34, 211, 238, 0.3);
+        }
+        .game-tag {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-black/80 border-r border-cyan-500/30 flex flex-col">
+            <div class="p-6 border-b border-cyan-500/30">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-xl flex items-center justify-center text-2xl">🎮</div>
+                    <h1 class="text-3xl font-bold neon-text tracking-tighter">PIXELFORGE</h1>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" onclick="navigateTo('feed')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10 text-cyan-400 active">
+                    <i class="fas fa-home w-5"></i>
+                    <span class="font-medium">Home Feed</span>
+                </a>
+                <a href="#" onclick="navigateTo('explore')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10">
+                    <i class="fas fa-compass w-5"></i>
+                    <span class="font-medium">Explore Games</span>
+                </a>
+                <a href="#" onclick="navigateTo('profile')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10">
+                    <i class="fas fa-user w-5"></i>
+                    <span class="font-medium">My Profile</span>
+                </a>
+                <a href="#" onclick="navigateTo('chat')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10">
+                    <i class="fas fa-comments w-5"></i>
+                    <span class="font-medium">Squad Chat</span>
+                </a>
+            </nav>
+            
+            <div class="p-4 border-t border-cyan-500/30">
+                <div class="flex items-center gap-3 p-3 bg-white/5 rounded-2xl">
+                    <div class="w-9 h-9 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl">🔥</div>
+                    <div>
+                        <div class="font-semibold">ShadowNinja42</div>
+                        <div class="text-xs text-emerald-400">Level 87 • Apex</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto" id="main-content">
+            <!-- Feed Section -->
+            <div id="feed-section" class="p-8">
+                <div class="max-w-2xl mx-auto">
+                    <!-- Create Post -->
+                    <div class="bg-zinc-900 border border-cyan-500/30 rounded-3xl p-6 mb-8">
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex-shrink-0"></div>
+                            <div class="flex-1">
+                                <textarea id="post-input" rows="3" 
+                                    class="w-full bg-transparent border-0 focus:outline-none text-lg placeholder-zinc-500 resize-none"
+                                    placeholder="What epic moment did you have today?"></textarea>
+                                <div class="flex justify-between items-center mt-4">
+                                    <div class="flex gap-4 text-cyan-400">
+                                        <button onclick="addImageToPost()" class="hover:text-white"><i class="fas fa-image"></i></button>
+                                        <button onclick="addClipToPost()" class="hover:text-white"><i class="fas fa-video"></i></button>
+                                    </div>
+                                    <button onclick="createPost()" 
+                                        class="px-8 py-2 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-2xl font-bold hover:brightness-110">
+                                        POST TO SQUAD
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Posts Feed -->
+                    <div id="posts-container" class="space-y-6"></div>
+                </div>
+            </div>
+
+            <!-- Explore, Profile, Chat sections (hidden by default) -->
+            <div id="explore-section" class="p-8 hidden">
+                <h2 class="text-4xl font-bold mb-8">Popular Games</h2>
+                <div class="grid grid-cols-4 gap-6 max-w-6xl mx-auto" id="games-grid"></div>
+            </div>
+
+            <div id="profile-section" class="p-8 hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-zinc-900 rounded-3xl p-8 border border-cyan-500/30">
+                        <div class="flex gap-8">
+                            <div class="w-32 h-32 bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center text-7xl">🔥</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <h1 class="text-5xl font-bold">ShadowNinja42</h1>
+                                        <p class="text-emerald-400 text-xl">Legendary Grinder • Joined 2023</p>
+                                    </div>
+                                    <button onclick="editProfile()" 
+                                        class="px-6 py-3 border border-cyan-400 rounded-2xl hover:bg-cyan-400/10">
+                                        Edit Profile
+                                    </button>
+                                </div>
+                                <div class="mt-6 grid grid-cols-3 gap-6 text-center">
+                                    <div>
+                                        <div class="text-4xl font-bold text-cyan-400">248</div>
+                                        <div class="text-sm text-zinc-400">K/D RATIO</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-4xl font-bold text-cyan-400">1.2k</div>
+                                        <div class="text-sm text-zinc-400">FRIENDS</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-4xl font-bold text-cyan-400">87</div>
+                                        <div class="text-sm text-zinc-400">LEVEL</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chat-section" class="p-8 hidden flex flex-col h-full">
+                <div class="max-w-2xl mx-auto flex-1 flex flex-col">
+                    <div class="bg-zinc-900 rounded-3xl p-6 mb-4 flex-1 overflow-auto" id="chat-messages"></div>
+                    <div class="bg-zinc-900 rounded-3xl p-4 flex gap-3">
+                        <input id="chat-input" type="text" 
+                            class="flex-1 bg-transparent border border-cyan-500/30 rounded-2xl px-6 py-4 focus:outline-none focus:border-cyan-400"
+                            placeholder="Send a message to the squad...">
+                        <button onclick="sendChatMessage()" 
+                            class="px-8 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-2xl font-bold">SEND</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="w-80 bg-black/80 border-l border-cyan-500/30 p-6 hidden lg:block">
+            <h3 class="uppercase text-xs tracking-widest text-zinc-500 mb-4">Live Squads</h3>
+            <div class="space-y-3" id="live-squads"></div>
+            
+            <div class="mt-12">
+                <h3 class="uppercase text-xs tracking-widest text-zinc-500 mb-4">Trending Clips</h3>
+                <div class="space-y-6" id="trending-clips"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let posts = [
+            {
+                id: 1,
+                user: "VortexQueen",
+                avatar: "👑",
+                time: "12m ago",
+                content: "Just dropped a 20 bomb in ranked Valorant 🔥 Who else is grinding tonight?",
+                game: "Valorant",
+                likes: 142,
+                comments: 23
+            },
+            {
+                id: 2,
+                user: "ByteSlayer",
+                avatar: "⚔️",
+                time: "47m ago",
+                content: "New Elden Ring DLC is insane. This boss took me 3 hours but I finally got him!",
+                game: "Elden Ring",
+                likes: 89,
+                comments: 41
+            }
+        ];
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+            posts.forEach(post => {
+                const postHTML = `
+                    <div class="post-card bg-zinc-900 border border-cyan-500/30 rounded-3xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 bg-zinc-800 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">
+                                ${post.avatar}
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <span class="font-bold">${post.user}</span>
+                                        <span class="text-zinc-500 text-sm ml-2">${post.time}</span>
+                                    </div>
+                                    <span class="game-tag text-xs px-3 py-1 rounded-full">${post.game}</span>
+                                </div>
+                                <p class="mt-3 text-lg">${post.content}</p>
+                                <div class="flex justify-between mt-6 text-zinc-400">
+                                    <button onclick="likePost(${post.id})" class="flex items-center gap-2 hover:text-pink-400">
+                                        <i class="fas fa-heart"></i> <span>${post.likes}</span>
+                                    </button>
+                                    <button class="flex items-center gap-2 hover:text-cyan-400">
+                                        <i class="fas fa-comment"></i> <span>${post.comments}</span>
+                                    </button>
+                                    <button class="flex items-center gap-2 hover:text-yellow-400">
+                                        <i class="fas fa-share"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += postHTML;
+            });
+        }
+
+        function createPost() {
+            const input = document.getElementById('post-input');
+            if (!input.value.trim()) return;
+            
+            const newPost = {
+                id: Date.now(),
+                user: "ShadowNinja42",
+                avatar: "🔥",
+                time: "Just now",
+                content: input.value,
+                game: "General",
+                likes: 0,
+                comments: 0
+            };
+            
+            posts.unshift(newPost);
+            renderPosts();
+            input.value = '';
+            showToast("Posted to the squad!");
+        }
+
+        function likePost(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) post.likes++;
+            renderPosts();
+        }
+
+        function navigateTo(section) {
+            document.querySelectorAll('#main-content > div').forEach(div => div.classList.add('hidden'));
+            
+            if (section === 'feed') document.getElementById('feed-section').classList.remove('hidden');
+            else if (section === 'explore') {
+                document.getElementById('explore-section').classList.remove('hidden');
+                renderGames();
+            }
+            else if (section === 'profile') document.getElementById('profile-section').classList.remove('hidden');
+            else if (section === 'chat') {
+                document.getElementById('chat-section').classList.remove('hidden');
+                renderChat();
+            }
+        }
+
+        function renderGames() {
+            const games = [
+                {name: "Valorant", icon: "🎯", players: "12.4k online"},
+                {name: "Fortnite", icon: "🏆", players: "8.9k online"},
+                {name: "Elden Ring", icon: "🗡️", players: "3.2k online"},
+                {name: "League of Legends", icon: "⚔️", players: "21k online"},
+            ];
+            const grid = document.getElementById('games-grid');
+            grid.innerHTML = games.map(game => `
+                <div class="bg-zinc-900 border border-cyan-500/30 rounded-3xl p-6 text-center cursor-pointer hover:border-yellow-400 transition-colors">
+                    <div class="text-6xl mb-4">${game.icon}</div>
+                    <div class="font-bold text-xl">${game.name}</div>
+                    <div class="text-emerald-400 text-sm mt-1">${game.players}</div>
+                </div>
+            `).join('');
+        }
+
+        let chatMessages = [
+            {user: "VortexQueen", msg: "Anyone down for some duos?"},
+            {user: "ByteSlayer", msg: "Just finished a crazy comeback in ranked"}
+        ];
+
+        function renderChat() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = chatMessages.map(m => `
+                <div class="mb-4"><span class="font-semibold text-cyan-400">${m.user}:</span> ${m.msg}</div>
+            `).join('');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            if (!input.value.trim()) return;
+            chatMessages.push({user: "ShadowNinja42", msg: input.value});
+            renderChat();
+            input.value = '';
+            setTimeout(() => {
+                chatMessages.push({user: "VortexQueen", msg: "Let's gooo!"});
+                renderChat();
+            }, 800);
+        }
+
+        function renderLiveSquads() {
+            const squads = [
+                {name: "Apex Predators", count: 4},
+                {name: "Valorant Vanguard", count: 5},
+            ];
+            document.getElementById('live-squads').innerHTML = squads.map(s => `
+                <div class="flex justify-between bg-zinc-900 p-4 rounded-2xl border border-emerald-500/30">
+                    <div>${s.name}</div>
+                    <div class="text-emerald-400">${s.count} playing</div>
+                </div>
+            `).join('');
+        }
+
+        function renderTrendingClips() {
+            document.getElementById('trending-clips').innerHTML = `
+                <div class="bg-zinc-900 rounded-2xl overflow-hidden">
+                    <div class="h-40 bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-5xl">🎥</div>
+                    <div class="p-4">
+                        <div class="font-medium">Insane 1v5 clutch</div>
+                        <div class="text-xs text-zinc-500">CS2 • 342k views</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-8 right-8 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-2xl z-50";
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function addImageToPost() { showToast("📸 Image upload coming soon!"); }
+        function addClipToPost() { showToast("🎬 Clip upload coming soon!"); }
+        function editProfile() { showToast("Profile editor coming in v2 🔥"); }
+
+        window.onload = () => {
+            renderPosts();
+            renderLiveSquads();
+            renderTrendingClips();
+            navigateTo('feed');
+        };
+    </script>
+</body>
+</html>
